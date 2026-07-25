@@ -126,6 +126,14 @@ def is_safe_url(url: str) -> bool:
 
 
 # ---------------------------------------------------------
+# Health check -- for uptime pings, keeps free-tier instances from sleeping
+# ---------------------------------------------------------
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+# ---------------------------------------------------------
 # Main Guardrail Endpoint
 # ---------------------------------------------------------
 @app.post("/chck")
@@ -167,7 +175,7 @@ def handle_tool(req: ToolRequest):
                 return {"action": "block", "reason": "Disallowed host, schema, or private IP routing"}
 
             try:
-                resp = requests.get(current_url, allow_redirects=False, timeout=5)
+                resp = requests.get(current_url, allow_redirects=False, timeout=3)
 
                 if resp.is_redirect:
                     location = resp.headers.get("Location")
